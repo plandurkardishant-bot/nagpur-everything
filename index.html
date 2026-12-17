@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Nagpur Everything</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#172033}
+header{background:#101827;color:white;padding:24px 18px 30px;border-radius:0 0 25px 25px}
+.brand{font-size:25px;font-weight:800}
+.brand span{color:#f6a623}
+header p{color:#cbd5e1;margin:8px 0 20px}
+.search{display:flex;background:white;border-radius:12px;padding:5px}
+.search input{border:0;outline:0;padding:13px;width:100%;font-size:15px}
+.search button{border:0;background:#f6a623;border-radius:9px;padding:0 16px;font-weight:bold}
+main{padding:20px 16px;max-width:850px;margin:auto}
+h2{font-size:19px;margin:8px 0 15px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.category{background:white;border-radius:14px;padding:17px 5px;text-align:center;box-shadow:0 2px 10px #00000008;cursor:pointer}
+.category .emoji{font-size:27px}
+.category div:last-child{font-size:13px;margin-top:8px;font-weight:600}
+.actions{display:flex;gap:10px;margin:20px 0}
+.actions button{flex:1;padding:14px 5px;border:0;border-radius:12px;background:#172b49;color:white;font-weight:bold}
+.actions button:last-child{background:#f6a623;color:#172033}
+.card{background:white;padding:16px;border-radius:14px;margin:12px 0;box-shadow:0 2px 10px #00000008}
+.card h3{margin:0 0 7px}
+.muted{color:#64748b;font-size:13px}
+footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
+#listingForm{display:none;background:white;padding:16px;border-radius:14px;margin:15px 0}
+#listingForm input,#listingForm select{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:9px}
+#listingForm button{padding:12px;background:#172b49;color:white;border:0;border-radius:9px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Nagpur <span>Everything</span></div>
+  <p>Nagpur mein jo chahiye, yahin dhoondo.</p>
+  <div class="search">
+    <input id="search" placeholder="Shop, service, job, property...">
+    <button onclick="searchItems()">Search</button>
+  </div>
+</header>
+
+<main>
+  <h2>Explore Nagpur</h2>
+  <div class="grid" id="categories">
+    <div class="category" onclick="choose('Shops')"><div class="emoji">🏪</div><div>Shops</div></div>
+    <div class="category" onclick="choose('Food')"><div class="emoji">🍔</div><div>Food</div></div>
+    <div class="category" onclick="choose('Hospitals')"><div class="emoji">🏥</div><div>Hospitals</div></div>
+    <div class="category" onclick="choose('Jobs')"><div class="emoji">💼</div><div>Jobs</div></div>
+    <div class="category" onclick="choose('Property')"><div class="emoji">🏠</div><div>Property</div></div>
+    <div class="category" onclick="choose('Services')"><div class="emoji">🛠️</div><div>Services</div></div>
+    <div class="category" onclick="choose('Education')"><div class="emoji">🎓</div><div>Education</div></div>
+    <div class="category" onclick="choose('Transport')"><div class="emoji">🚌</div><div>Transport</div></div>
+    <div class="category" onclick="choose('Government')"><div class="emoji">🏛️</div><div>Government</div></div>
+    <div class="category" onclick="choose('Rental')"><div class="emoji">🔑</div><div>Rental</div></div>
+    <div class="category" onclick="choose('Banks')"><div class="emoji">🏦</div><div>Banks</div></div>
+    <div class="category" onclick="choose('More')"><div class="emoji">➕</div><div>More</div></div>
+  </div>
+
+  <div class="actions">
+    <button onclick="showForm()">+ Add Listing</button>
+    <button onclick="choose('All')">Explore All</button>
+  </div>
+
+  <div id="listingForm">
+    <h2>Add your listing</h2>
+    <input id="name" placeholder="Business / service name">
+    <select id="type">
+      <option>Shops</option><option>Food</option><option>Jobs</option>
+      <option>Property</option><option>Services</option><option>Rental</option>
+    </select>
+    <input id="phone" placeholder="Contact number">
+    <input id="address" placeholder="Address in Nagpur">
+    <button onclick="submitListing()">Submit listing</button>
+  </div>
+
+  <h2 id="resultTitle">Discover local services</h2>
+  <div id="results">
+    <div class="card">
+      <h3>Welcome to Nagpur Everything</h3>
+      <div class="muted">Search local businesses and services across Nagpur.</div>
+    </div>
+  </div>
+</main>
+
+<footer> Nagpur Everything · Made for Nagpur ❤️ </footer>
+
+<script>
+let listings=[];
+function showForm(){
+ document.getElementById('listingForm').style.display='block';
+ document.getElementById('listingForm').scrollIntoView({behavior:'smooth'});
+}
+function submitListing(){
+ const name=document.getElementById('name').value.trim();
+ const phone=document.getElementById('phone').value.trim();
+ const address=document.getElementById('address').value.trim();
+ const type=document.getElementById('type').value;
+ if(!name||!phone||!address){alert('Please fill all details');return;}
+ listings.push({name,phone,address,type});
+ document.getElementById('listingForm').style.display='none';
+ document.getElementById('name').value='';
+ document.getElementById('phone').value='';
+ document.getElementById('address').value='';
+ render(listings);
+ alert('Listing added on this device. Online publishing will be connected next.');
+}
+function render(items){
+ const area=document.getElementById('results');
+ area.innerHTML='';
+ if(!items.length){area.innerHTML='<div class="card">No matching listings found.</div>';return;}
+ items.forEach(item=>{
+  const card=document.createElement('div');
+  card.className='card';
+  const heading=document.createElement('h3');heading.textContent=item.name;
+  const detail=document.createElement('div');detail.className='muted';
+  detail.textContent=item.type+' · '+item.address;
+  const contact=document.createElement('p');contact.textContent='Phone: '+item.phone;
+  card.append(heading,detail,contact);area.append(card);
+ });
+}
+function choose(type){
+ document.getElementById('resultTitle').textContent=type==='All'?'All listings':type+' in Nagpur';
+ render(type==='All'?listings:listings.filter(x=>x.type===type));
+}
+function searchItems(){
+ const q=document.getElementById('search').value.toLowerCase();
+ document.getElementById('resultTitle').textContent='Search results';
+ render(listings.filter(x=>(x.name+' '+x.type+' '+x.address).toLowerCase().includes(q)));
+}
+</script>
+</body>
+</html>
